@@ -22,6 +22,8 @@ from espace.generic.arguments import espace_args
 
 def check_module_name_in_target(module_name,target_substrings):
   # look for __NOT__
+  if target_substrings is None:
+    return False
   yes_no_targets = target_substrings.split('__NOT__')
   if len(yes_no_targets)==1:
     return check_module_name_matches_target_expression(module_name, target_substrings)
@@ -34,6 +36,7 @@ def check_module_name_in_target(module_name,target_substrings):
       return check_module_name_matches_target_expression(module_name, yes_targets)
   else:
     logger.info("Please do not use __NOT__ more than once")
+    return False
   
 def check_module_name_matches_target_expression(module_name, target_substrings):
   # Check if 'module_name' is in the targeted names

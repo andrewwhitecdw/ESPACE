@@ -159,7 +159,7 @@ def modify_model(model, args):
             logger.info(f"{name} will be set as a Projection Module with {num_components} components")
 
       else:
-        logger.info(f"ESPACE mode {espace_args.espace_mode} is not implemented")
+        logger.info(f"ESPACE mode {espace_args.mode} is not implemented")
 
       if new_layer is None:
         logger.info(f"{name} will remain of type {type(module)}")

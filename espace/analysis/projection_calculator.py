@@ -53,6 +53,7 @@ def calculate_projections():
   for module_name, stat_matrix in statistics_dictionary.items():
     projections_dictionary[module_name]={}
     logger.info("Calculating projection for layer {}".format(module_name))
+    elapsed_time = 0.0
     if stat_matrix.dtype is not torch.float:
       storage_dtype=stat_matrix.dtype
       capsule=torch.utils.dlpack.to_dlpack(stat_matrix.to(torch.float))

@@ -57,11 +57,13 @@ class ProjectionModule(nn.Module):
     
   def initialize_buffers(self,loaded_projection_matrix,scores):
     #no matter whether TP mergin or not, pytorch's sort function sorts the last dimension, that's what we want
-    if "eigen" in self.projection_method:
-      if self.projection_method == "absolute_eigen":
-        sorted_eigen_value_indices = torch.argsort(torch.abs(scores),descending=True)
-      elif self.projection_method == "eigen":
-        sorted_eigen_value_indices = torch.argsort(scores,descending=True)
+    if self.projection_method == "absolute_eigen":
+      sorted_eigen_value_indices = torch.argsort(torch.abs(scores),descending=True)
+    elif self.projection_method == "eigen":
+      sorted_eigen_value_indices = torch.argsort(scores,descending=True)
+    else:
+      raise ValueError(
+          f"Unsupported projection_method: {self.projection_method}")
 
     if len(loaded_projection_matrix.shape)==3:
       #TP merging mode: projection matrix should be (TP,K,K) and scores (TP,K)
@@ -119,11 +121,13 @@ class CommonProjectionModule(nn.Module):
     
   def initialize_buffers(self,loaded_projection_matrix,scores):
     #no matter whether TP mergin or not, pytorch's sort function sorts the last dimension, that's what we want
-    if "eigen" in self.projection_method:
-      if self.projection_method == "absolute_eigen":
-        sorted_eigen_value_indices = torch.argsort(torch.abs(scores),descending=True)
-      elif self.projection_method == "eigen":
-        sorted_eigen_value_indices = torch.argsort(scores,descending=True)
+    if self.projection_method == "absolute_eigen":
+      sorted_eigen_value_indices = torch.argsort(torch.abs(scores),descending=True)
+    elif self.projection_method == "eigen":
+      sorted_eigen_value_indices = torch.argsort(scores,descending=True)
+    else:
+      raise ValueError(
+          f"Unsupported projection_method: {self.projection_method}")
 
     if len(loaded_projection_matrix.shape)==3:
       #TP merging mode: projection matrix should be (TP,K,K) and scores (TP,K)
@@ -164,14 +168,18 @@ class PreComputedWeightProjection(nn.Module):
       self.precision = torch.bfloat16
     elif espace_args.precision == "fp32":
       self.precision = torch.float
-    self.original_weight.to(self.precision)
+    elif espace_args.precision == "fp16":
+      self.precision = torch.float16
+    self.original_weight = self.original_weight.to(self.precision)
 
   def get_projection_matrix(self,loaded_projection_matrix,scores):
-    if "eigen" in self.projection_method:
-      if self.projection_method == "absolute_eigen":
-        sorted_eigen_value_indices = torch.argsort(torch.abs(scores),descending=True)
-      elif self.projection_method == "eigen":
-        sorted_eigen_value_indices = torch.argsort(scores,descending=True)
+    if self.projection_method == "absolute_eigen":
+      sorted_eigen_value_indices = torch.argsort(torch.abs(scores),descending=True)
+    elif self.projection_method == "eigen":
+      sorted_eigen_value_indices = torch.argsort(scores,descending=True)
+    else:
+      raise ValueError(
+          f"Unsupported projection_method: {self.projection_method}")
     if len(loaded_projection_matrix.shape)==3:
       #TP merging mode: projection matrix should be (TP,K,K) and scores (TP,K)
       if len(scores.shape)!=2:
